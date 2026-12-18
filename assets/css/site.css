@@ -634,3 +634,6 @@ html.webfonts{--sans:"Inter",system-ui,sans-serif;--serif:"Newsreader",Georgia,s
 .ad.top .cta{background:#7cf2c8;color:#0b0b0c}
 .ad .ft{display:flex;justify-content:space-between;padding:7px 8px 8px;font-size:9px;color:#8d8a8f}
 .ad.top .ft{color:#7cf2c8;font-weight:600}
+/* wide wordmarks: size by height of the letters, not the box */
+.lgrid li img[src*="woocommerce"]{height:17px}
+.lgrid.named li img[src*="woocommerce"]{height:14px}
