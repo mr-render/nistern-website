@@ -146,29 +146,48 @@
 
   /* ---------- booking calendar (front-end only until the booking tool is wired) ---------- */
   (function(){
-    var days=$('#days'),slots=$('#slots'),dayLbl=$('#slotDay'),confirm=$('#confirm');if(!days)return;
-    var now=new Date(),y=now.getFullYear(),m=now.getMonth();
-    $('#calMonth').textContent=now.toLocaleString('en-US',{month:'long',year:'numeric'});
-    var first=(new Date(y,m,1).getDay()+6)%7,len=new Date(y,m+1,0).getDate(),chosen=null,time=null;
-    for(var i=0;i<first;i++)days.appendChild(document.createElement('span'));
-    for(var d=1;d<=len;d++){
-      var b=document.createElement('button');b.type='button';b.textContent=d;
-      var dt=new Date(y,m,d),wd=dt.getDay(),ok=dt>now&&wd!==0&&wd!==6;
-      if(ok)b.className='ok';else b.disabled=true;
-      b.setAttribute('aria-label',dt.toDateString()+(ok?'':' (unavailable)'));
-      (function(b,dt){b.addEventListener('click',function(){$$('button',days).forEach(function(x){x.classList.remove('on')});b.classList.add('on');chosen=dt;time=null;showSlots()})})(b,dt);
-      days.appendChild(b);
+    var days=$('#days'),slots=$('#slots'),dayLbl=$('#slotDay'),confirm=$('#confirm'),sum=$('#calSum');if(!days)return;
+    var prev=$('#calPrev'),next=$('#calNext'),AHEAD=3,TIMES=['09:30','11:00','14:00','16:30'];
+    var now=new Date(),cur,chosen=null,time=null;
+    function free(d){var w=d.getDay();return d>now&&w!==0&&w!==6}
+    function label(d){return d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})}
+    function draw(){
+      var y=cur.getFullYear(),m=cur.getMonth(),first=(new Date(y,m,1).getDay()+6)%7,len=new Date(y,m+1,0).getDate();
+      $('#calMonth').textContent=cur.toLocaleString('en-US',{month:'long',year:'numeric'});
+      $$(':scope > :not(.dn)',days).forEach(function(x){x.remove()});
+      for(var i=0;i<first;i++)days.appendChild(document.createElement('span'));
+      for(var d=1;d<=len;d++)(function(dt){
+        var b=document.createElement('button'),ok=free(dt),on=!!chosen&&+chosen===+dt;b.type='button';b.textContent=dt.getDate();
+        b.className=(ok?'ok':'')+(on?' on':'');b.disabled=!ok;
+        if(ok)b.setAttribute('aria-pressed',on);
+        b.setAttribute('aria-label',dt.toDateString()+(ok?'':' (unavailable)'));
+        b.addEventListener('click',function(){$$('button.on',days).forEach(function(x){x.classList.remove('on');x.setAttribute('aria-pressed','false')});b.classList.add('on');b.setAttribute('aria-pressed','true');pick(dt)});
+        days.appendChild(b);
+      })(new Date(y,m,d));
+      var off=(y-now.getFullYear())*12+m-now.getMonth();prev.disabled=off<=0;next.disabled=off>=AHEAD;
     }
-    function showSlots(){
+    function say(){
+      sum.textContent='';confirm.disabled=!time;
+      if(!time){sum.textContent='Times shown in your time zone.';return}
+      var b=document.createElement('b');b.textContent=label(chosen)+' at '+time;sum.appendChild(b);sum.appendChild(document.createTextNode('30 minutes, in your time zone.'));
+    }
+    function pick(d){
+      chosen=d;time=null;dayLbl.textContent=label(d);
       $$('button',slots).forEach(function(x){x.remove()});
-      dayLbl.textContent=chosen.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
-      ['09:30','11:00','14:00','16:30'].forEach(function(s){var b=document.createElement('button');b.type='button';b.textContent=s;b.addEventListener('click',function(){$$('button',slots).forEach(function(x){x.classList.remove('on')});b.classList.add('on');time=s;confirm.disabled=false;confirm.style.opacity=1});slots.appendChild(b)});
-      confirm.disabled=true;confirm.style.opacity=.5;
+      TIMES.forEach(function(s,i){var b=document.createElement('button');b.type='button';b.textContent=s;b.style.setProperty('--i',i);b.setAttribute('aria-pressed','false');
+        b.addEventListener('click',function(){$$('button',slots).forEach(function(x){x.classList.remove('on');x.setAttribute('aria-pressed','false')});b.classList.add('on');b.setAttribute('aria-pressed','true');time=s;say()});slots.appendChild(b)});
+      say();
     }
+    function move(n){cur=new Date(cur.getFullYear(),cur.getMonth()+n,1);draw()}
+    prev.addEventListener('click',function(){move(-1)});next.addEventListener('click',function(){move(1)});
+    /* open on the next free day, so its times are there straight away */
+    var f0=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1);while(!free(f0))f0.setDate(f0.getDate()+1);
+    cur=new Date(f0.getFullYear(),f0.getMonth(),1);pick(f0);draw();
     confirm.addEventListener('click',function(){if(!chosen||!time)return;
-      var f=$('#leadForm');var msg=f.querySelector('textarea');
-      if(msg&&!msg.value)msg.value='Requested call: '+chosen.toDateString()+' at '+time+'.';
-      f.querySelector('input').focus();go(f);
+      var f=$('#leadForm'),msg=$('textarea',f),line='Requested call: '+chosen.toDateString()+' at '+time+'.';
+      if(msg)msg.value=/Requested call: [^.]*\./.test(msg.value)?msg.value.replace(/Requested call: [^.]*\./,line):(msg.value?msg.value+'\n':'')+line;
+      sum.lastChild.textContent='Now add your name and email to lock it in.';
+      $('input',f).focus({preventScroll:true});if(innerWidth<=1000)go(f);
     });
   })();
 

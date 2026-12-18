@@ -22,7 +22,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400;1,6..72,500&display=swap">
-<link rel="stylesheet" href="assets/css/site.css?v=35">
+<link rel="stylesheet" href="assets/css/site.css?v=36">
 <script>document.documentElement.classList.add('js');(function(){var F=new URLSearchParams(location.search).get('font');if(F)sessionStorage.setItem('font',F);if(sessionStorage.getItem('font')==='web')document.documentElement.classList.add('webfonts');else if(/^(localhost|127[.]0[.]0[.]1)$/.test(location.hostname))document.write('<link rel="stylesheet" href="http://localhost:5322/apple.css">');var q=new URLSearchParams(location.search).get('motion');if(q)sessionStorage.setItem('motion',q);var m=sessionStorage.getItem('motion');if(m==='on'||(!m&&/^(localhost|127[.]0[.]0[.]1|mr-render[.]github[.]io)$/.test(location.hostname)))document.documentElement.classList.add('motion');else if(matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('calm')})();</script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
@@ -540,13 +540,13 @@
 
   <div class="ct-grid">
     <div class="cal plate r24 rv"><div class="in">
-      <div class="cal-h"><span>Strategy call · 30 min</span><small id="calMonth">December 2026</small></div>
+      <div class="cal-h"><span class="cal-t">When should we call?<small>Strategy call · 30 min · free</small></span><span class="cal-m"><button type="button" id="calPrev" aria-label="Previous month"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button><b id="calMonth" aria-live="polite">December 2026</b><button type="button" id="calNext" aria-label="Next month"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button></span></div>
       <div class="cal-b">
         <div class="days" id="days"><span class="dn">M</span><span class="dn">T</span><span class="dn">W</span><span class="dn">T</span><span class="dn">F</span><span class="dn">S</span><span class="dn">S</span></div>
         <div class="slots" id="slots"><span class="sd" id="slotDay">Pick a day</span></div>
       </div>
-      <p class="note">Times shown in your time zone. The services you picked come with the booking.</p>
-      <button class="btn btn-g" id="confirm" type="button" disabled style="opacity:.5">Confirm call <i class="bl"></i><svg><use href="#arr"/></svg></button>
+      <div class="cal-f"><p class="note" id="calSum" aria-live="polite">Pick a day and a time.</p>
+      <button class="btn btn-g" id="confirm" type="button" disabled>Confirm call <i class="bl"></i><svg><use href="#arr"/></svg></button></div>
     </div></div>
     <form class="form plate r24 rv" id="leadForm" novalidate><div class="in">
       <label class="fld">First name<input name="first_name" autocomplete="given-name" required></label>
@@ -589,7 +589,7 @@
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js"></script>
-<script src="assets/js/site.js?v=35"></script>
-<script src="assets/js/fx.js?v=35"></script>
+<script src="assets/js/site.js?v=36"></script>
+<script src="assets/js/fx.js?v=36"></script>
 </body>
 </html>
