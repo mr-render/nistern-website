@@ -84,7 +84,7 @@ void main(){\n\
 
     var Lp=prog('#version 300 es\nin vec2 a_p;void main(){gl_Position=vec4(a_p,0.,1.);}','#version 300 es\n\
 precision highp float;\n\
-uniform vec2 u_res,u_look;uniform float u_dpr,u_on,u_dim;uniform vec3 u_lens;uniform sampler2D u_tex;\n\
+uniform vec2 u_res;uniform float u_dpr,u_on;uniform vec3 u_lens;uniform sampler2D u_tex;\n\
 out vec4 o;\n\
 vec3 samp(vec2 px){return texture(u_tex,clamp(px/u_res,0.,1.)).rgb;}\n\
 void main(){\n\
@@ -95,8 +95,8 @@ void main(){\n\
   if(d>0.){float ds=length(q-vec2(0.,16.))-R;float s=.6*exp(-max(ds,0.)/20.)*smoothstep(0.,2.,d);o=vec4(0.,0.,0.,s*u_on);return;}\n\
   float e=clamp(L/R,0.,1.);vec2 n=q/(L+1e-4);\n\
   vec2 off=q/1.12-n*pow(e,3.2)*R*.24;float ca=.022*e*e+.004;\n\
-  vec3 col=vec3(samp(u_look+off*(1.+ca)).r,samp(u_look+off).g,samp(u_look+off*(1.-ca)).b);\n\
-  col=col*1.08*u_dim+vec3(.018);\n\
+  vec3 col=vec3(samp(u_lens.xy+off*(1.+ca)).r,samp(u_lens.xy+off).g,samp(u_lens.xy+off*(1.-ca)).b);\n\
+  col=col*1.08+vec3(.018);\n\
   col*=1.-.32*smoothstep(.55,1.,e)*smoothstep(-.3,.9,q.y/R);\n\
   float spec=pow(max(0.,1.-length(q/R-vec2(-.38,-.46))/.5),3.)*.32;col+=spec;\n\
   float rim=smoothstep(.93,1.,e);col=mix(col,vec3(.86,1.,.35),rim*.55);\n\
@@ -106,14 +106,14 @@ void main(){\n\
 
     var U={},UL={};
     ['u_res','u_dpr','u_time','u_intro','u_scroll','u_art','u_ptr','u_shock'].forEach(function(n){U[n]=gl.getUniformLocation(P,n)});
-    ['u_res','u_look','u_dpr','u_on','u_dim','u_lens','u_tex'].forEach(function(n){UL[n]=gl.getUniformLocation(Lp,n)});
+    ['u_res','u_dpr','u_on','u_lens','u_tex'].forEach(function(n){UL[n]=gl.getUniformLocation(Lp,n)});
     var vao=gl.createVertexArray(),buf=gl.createBuffer(),quad=gl.createVertexArray(),qb=gl.createBuffer(),tex=gl.createTexture();
     gl.bindVertexArray(quad);gl.bindBuffer(gl.ARRAY_BUFFER,qb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
     var ap=gl.getAttribLocation(Lp,'a_p');gl.enableVertexAttribArray(ap);gl.vertexAttribPointer(ap,2,gl.FLOAT,false,0,0);
     gl.bindVertexArray(null);
 
     var img=new Image();img.decoding='async';img.src=SRC;
-    var W=0,H=0,X0=0,CR=0,dpr=1,count=0,ready=false,start=0,rect=null,lens={x:0,y:0,r:150,tx:0,ty:0,on:0},ptr={x:-1e4,y:-1e4,k:0,tk:0},shock=[-1e4,-1e4,-99,0],visible=true;
+    var W=0,H=0,X0=0,dpr=1,count=0,ready=false,start=0,rect=null,lens={x:0,y:0,r:150,tx:0,ty:0,on:0},ptr={x:-1e4,y:-1e4,k:0,tk:0},shock=[-1e4,-1e4,-99,0],visible=true;
 
     /* where the photo sits: the fern on the right on desktop, centred in the art box on mobile */
     /* where the fern really is in the photo (2nd..98th percentile of bright pixels), measured once */
@@ -131,7 +131,7 @@ void main(){\n\
       if(mob){var ih=H*1.45,iw=ih*ar;return{x:W*.5-iw*f.c,y:(H-ih)/2,w:iw,h:ih}}
       var A=W-X0,bl=box.getBoundingClientRect().left+X0,cr=0; /* A = width of the fern's side */
       [].forEach.call(hero.querySelectorAll('.hero-copy h1 .ln > span,.hero-copy .lead,.hero-btns'),function(e){cr=Math.max(cr,e.getBoundingClientRect().right-bl)});
-      CR=X0+cr;cr+=Math.max(48,A*.05);
+      cr+=Math.max(48,A*.05);
       var fw=f.r-f.l,ih=Math.min(H*1.25,A*1.1),iw=ih*ar,room=A-24-cr;
       if(iw*fw>room){iw=Math.max(room,A*.3)/fw;ih=iw/ar}
       var x=Math.max(A*.6-iw*f.c,cr-iw*f.l);x=Math.min(x,A-24-iw*f.r);
@@ -171,14 +171,6 @@ void main(){\n\
       lens.rx=rect.x+rect.w*(fernBounds().c+.01);lens.ry=rect.y+rect.h*.47;
       if(!ready){lens.x=lens.tx=lens.rx;lens.y=lens.ty=lens.ry}
     }
-    /* over the fern the lens shows what is under it. Left of the fern there is only black, so it carries the fern
-       along: the view slides into the plant as the lens moves away. Under the copy it dims, so the words stay readable */
-    function look(){
-      var b=fernBounds(),l=rect.x+rect.w*b.l,d=l-lens.x;if(d<=0||innerWidth<=900)return[lens.x,lens.y,1];
-      var m=Math.min(1,d/(lens.r*1.5));m=m*m*(3-2*m);
-      var u=Math.max(0,Math.min(1,(CR+lens.r-lens.x)/lens.r));u=u*u*(3-2*u);
-      return[l+d*Math.min(1,rect.w*(b.r-b.l)*.62/Math.max(1,l)),lens.y+(lens.ry+(lens.y-lens.ry)*.45-lens.y)*m,1-.56*u];
-    }
     function frame(now){
       if(!ready||!visible){return}
       var t=now/1000,intro=calm?1:Math.min(1,(now-start)/2600);
@@ -193,7 +185,7 @@ void main(){\n\
       gl.uniform3f(U.u_ptr,ptr.x,ptr.y,ptr.k);gl.uniform4f(U.u_shock,shock[0],shock[1],shock[2],shock[3]);
       gl.bindVertexArray(vao);gl.drawArrays(gl.POINTS,0,count);
       var lon=lens.on*(1-Math.min(1,sc*4));
-      if(lon>.002){gl.useProgram(Lp);gl.uniform2f(UL.u_res,W,H);gl.uniform1f(UL.u_dpr,dpr);gl.uniform1f(UL.u_on,lon);gl.uniform3f(UL.u_lens,lens.x,lens.y,lens.r);var k=look();gl.uniform2f(UL.u_look,k[0],k[1]);gl.uniform1f(UL.u_dim,k[2]);
+      if(lon>.002){gl.useProgram(Lp);gl.uniform2f(UL.u_res,W,H);gl.uniform1f(UL.u_dpr,dpr);gl.uniform1f(UL.u_on,lon);gl.uniform3f(UL.u_lens,lens.x,lens.y,lens.r);
         gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex);gl.uniform1i(UL.u_tex,0);gl.bindVertexArray(quad);gl.drawArrays(gl.TRIANGLES,0,3)}
       gl.bindVertexArray(null);
       if(!calm)requestAnimationFrame(frame);
