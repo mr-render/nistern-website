@@ -11,9 +11,9 @@
   --ink:#0e1300;
   --grad:linear-gradient(90deg,#f2ffb3 0%,#ccff00 50%,#6fe07a 100%);
   --btn:linear-gradient(90deg,#d8ff3a,#8fec5c);
-  /* SF Pro + New York on Apple devices (system fonts, nothing shipped); Inter + Newsreader everywhere else */
-  --sans:"SF Pro Display","SF Pro Text",-apple-system,BlinkMacSystemFont,"Inter",system-ui,sans-serif;
-  --serif:"New York","New York Large",ui-serif,"Newsreader",Georgia,serif;
+  /* Inter for text, Newsreader for the italic accents and numbers */
+  --sans:"Inter",system-ui,sans-serif;  /* the only two fonts on the site, same on every device */
+  --serif:"Newsreader",Georgia,serif;
   --pad:max(1.25rem,6.35vw);
   --ease:cubic-bezier(.22,.8,.2,1);
   color-scheme:dark;
@@ -22,6 +22,7 @@
 /* 1rem = 16px up to Full HD. Above it everything grows in proportion, so 2K shows the Full HD design, bigger.
    The height term stops ultrawide screens from blowing up. */
 html{-webkit-text-size-adjust:100%;font-size:clamp(100%,min(100vw / 120,100vh / 50),150%)}
+button,input,select,textarea{font-family:inherit}
 body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:1rem;line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:clip}
 img,svg,canvas,video{display:block;max-width:100%}
 a{color:inherit;text-decoration:none}
@@ -163,7 +164,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .plist:hover .prow{opacity:.45}
 .plist .prow:hover{opacity:1}
 .prow .n{font-family:var(--serif);font-size:1.25rem;color:var(--dim)}
-.prow h3{margin:0;font-weight:500;font-size:clamp(1.875rem,3.4vw,3.1875rem);line-height:1;letter-spacing:-.02em;white-space:nowrap}
+.prow h3{margin:0;font-weight:500;font-size:clamp(1.875rem,3.4vw,3.1875rem);line-height:1;letter-spacing:-.02em}
 .prow .d{margin:0;font-size:0.90625rem;line-height:1.58;color:var(--mut);max-width:26.25rem}
 .prow .t{font-size:0.8125rem;color:#8d8a8f}
 .prow .y{font-family:var(--serif);font-size:1.125rem;color:var(--mut)}
@@ -717,7 +718,7 @@ section.legal{display:grid;grid-template-columns:15rem minmax(0,47.5rem);gap:5re
 @media (max-width:900px){section.legal{grid-template-columns:1fr;gap:1.875rem}.toc{position:static}}
 
 /* ?font=web previews what Windows / Android visitors see */
-html.webfonts{--sans:"Inter",system-ui,sans-serif;--serif:"Newsreader",Georgia,serif}
+
 
 /* ---------- case study pages (/work/<slug>/) ---------- */
 .cs-hero{padding-bottom:3.5rem}
@@ -806,3 +807,33 @@ html.webfonts{--sans:"Inter",system-ui,sans-serif;--serif:"Newsreader",Georgia,s
 }
 
 .rowx .lbar{display:block}
+
+/* full brand book: every page in the PDF order, no gaps */
+.cs-book{display:grid;grid-template-columns:1fr 1fr;border-radius:1.25rem;overflow:hidden;border:1px solid var(--line)}
+.cs-book img{display:block;grid-column:1/-1;width:100%;height:auto;margin-bottom:-1px}
+.cs-book img.h{grid-column:auto;height:100%;object-fit:cover}
+.cs-book img:last-child{margin-bottom:0}
+/* projects block on service pages */
+.swg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2.5rem 1.25rem;margin-top:3.125rem}
+.swg.c3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.swc{display:block;color:inherit;text-decoration:none}
+.swc .im{display:block;border-radius:1.25rem;overflow:hidden;border:1px solid var(--line)}
+.swc img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;transition:transform .9s var(--ease)}
+.swc:hover img{transform:scale(1.03)}
+.swc .tx{display:grid;grid-template-columns:minmax(0,1fr) 1.25rem;align-items:center;gap:0.25rem 1.25rem;margin-top:1.125rem}
+.swc h3{margin:0;font-weight:500;font-size:clamp(1.375rem,1.9vw,1.75rem);line-height:1.1;letter-spacing:-.02em;transition:color .35s}
+.swc:hover h3{color:var(--lime)}
+.swc .t{grid-row:2;font-size:0.875rem;color:var(--mut)}
+.swc .a{width:1.25rem;height:1.25rem;transition:transform .45s var(--ease)}
+.swc:hover .a{transform:rotate(-45deg)}
+.swb{display:flex;flex-wrap:wrap;gap:0.75rem}
+/* filter tabs on the Work pages */
+.wtabs{display:flex;flex-wrap:wrap;gap:0.625rem;margin-top:2.25rem}
+.wtabs a{padding:0.6875rem 1.125rem;border:1px solid var(--line);border-radius:0.625rem;color:var(--mut);font-size:0.9375rem;text-decoration:none;transition:color .3s,border-color .3s}
+.wtabs a:hover{color:var(--text);border-color:rgba(255,255,255,.3)}
+.wtabs a[aria-current]{background:var(--lime);border-color:var(--lime);color:var(--ink)}
+.wtabs sup{font-size:.7em;margin-left:.15em}
+@media (max-width:900px){.swg.c3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:600px){.swg,.swg.c3{grid-template-columns:1fr;gap:2rem}}
+@media (prefers-reduced-motion:reduce){.swc:hover img{transform:none}}
+@media (min-width:901px){.cs-meta:has(> :nth-child(4)){grid-template-columns:repeat(4,minmax(0,1fr))}}
