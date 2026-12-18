@@ -305,3 +305,9 @@
 /* case pages: progress bar for the scrollable desktop mockup */
 (function(){var w=document.querySelector('.cs-win');if(!w)return;var s=w.querySelector('.cs-scroll'),b=w.querySelector('.cs-prog b');
   s.addEventListener('scroll',function(){var m=s.scrollHeight-s.clientHeight;b.style.width=(m>0?s.scrollTop/m*100:0)+'%'},{passive:true})})();
+
+/* AI ad examples: play while in view, pause when out; calm visitors get controls instead */
+(function(){var v=[].slice.call(document.querySelectorAll('.adv video'));if(!v.length)return;
+  if(document.documentElement.classList.contains('calm')||!('IntersectionObserver' in window)){v.forEach(function(x){x.controls=true});return}
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){var p=e.target.play();if(p)p.catch(function(){e.target.controls=true})}else e.target.pause()})},{threshold:.35});
+  v.forEach(function(x){io.observe(x)})})();

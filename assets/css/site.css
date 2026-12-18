@@ -850,3 +850,12 @@ section.legal{display:grid;grid-template-columns:15rem minmax(0,47.5rem);gap:5re
 .aiv-o.o1{left:238px;top:22px;width:150px}.aiv-o.o1>div{height:267px}
 .aiv-o.o2{left:402px;top:0;width:150px}.aiv-o.o2>div{height:150px}
 .aiv-o.o3{left:402px;top:194px;width:150px}.aiv-o.o3>div{height:124px}
+
+/* AI ad examples: one video sits beside the heading, more make a row */
+.adx-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.25rem;margin-top:3.125rem}
+.adx.n3 .adx-g{grid-template-columns:repeat(3,minmax(0,1fr))}.adx.n4 .adx-g{grid-template-columns:repeat(4,minmax(0,1fr))}
+.adx-h .lead{max-width:25rem;margin-top:1.25rem}
+.adv{margin:0}.adv video{display:block;width:100%;height:auto;aspect-ratio:9/16;object-fit:cover;border-radius:1.25rem;border:1px solid var(--line);background:#141316}
+.adv figcaption{display:flex;justify-content:space-between;gap:1rem;margin-top:0.875rem;font-size:0.9375rem}.adv b{font-weight:500}.adv span{color:var(--mut)}
+@media (min-width:901px){.adx.n1{display:grid;grid-template-columns:minmax(0,1fr) 21rem;align-items:center;gap:3.75rem}.adx.n1 .adx-g{display:block;margin:0}}
+@media (max-width:900px){.adx .adx-g,.adx.n3 .adx-g,.adx.n4 .adx-g{grid-template-columns:repeat(2,minmax(0,1fr))}.adx.n1 .adx-g{grid-template-columns:minmax(0,20rem)}.adv figcaption{flex-wrap:wrap;gap:0 1rem}}
