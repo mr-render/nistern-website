@@ -69,8 +69,8 @@
   /* hero particles + site-wide dot field live in fx.js */
   /* ---------- service page mockup: scale the 560x348 UI to fit its plate ---------- */
   (function(){
-    var vs=$$('.s-vis,.card .vis');if(!vs.length)return;
-    function fit(){vs.forEach(function(v){var ui=$('.ui',v);if(!ui)return;var k=Math.min(1.1,(v.clientWidth-48)/560,(v.clientHeight-48)/348);ui.style.setProperty('--s',k.toFixed(3))})}
+    var vs=$$('.s-vis,.card .vis'),ms=$$('.mvis .ui');if(!vs.length&&!ms.length)return;
+    function fit(){var k0=parseFloat(getComputedStyle(root).fontSize)/16;ms.forEach(function(u){u.style.setProperty('--s',k0.toFixed(3))});vs.forEach(function(v){var ui=$('.ui',v);if(!ui)return;var k=Math.min(1.2*k0,(v.clientWidth-40*k0)/560,(v.clientHeight-40*k0)/348);ui.style.setProperty('--s',k.toFixed(3))})}
     fit();addEventListener('resize',fit);
   })();
 
@@ -140,31 +140,42 @@
   });
   $$('[data-add]').forEach(function(b){b.addEventListener('click',function(){var n=alias[b.dataset.add]||b.dataset.add;if(picked.indexOf(n)<0)toggle(n);go($('#contact'))})});
   /* a service page links here with ?svc=Name: pre-pick it */
-  (function(){var q=new URLSearchParams(location.search).get('svc');var t=q&&$('.tile[data-svc="'+q.replace(/"/g,'')+'"]');if(!t)return;toggle(q);var tl=$('#tiles');tl.scrollLeft=Math.max(0,t.offsetLeft-tl.offsetLeft-20)})();
-  (function(){var tl=$('#tiles');if(!tl)return;function by(d){var t=$('.tile',tl);tl.scrollBy({left:d*((t?t.offsetWidth:300)+20)*2,behavior:'smooth'})}
-    $('#tPrev').addEventListener('click',function(){by(-1)});$('#tNext').addEventListener('click',function(){by(1)})})();
+  (function(){var q=new URLSearchParams(location.search).get('svc');var t=q&&$('.tile[data-svc="'+q.replace(/"/g,'')+'"]');if(!t)return;toggle(q);})();
 
   /* ---------- booking calendar (front-end only until the booking tool is wired) ---------- */
   (function(){
     var days=$('#days'),slots=$('#slots'),dayLbl=$('#slotDay'),confirm=$('#confirm');if(!days)return;
-    var now=new Date(),y=now.getFullYear(),m=now.getMonth();
-    $('#calMonth').textContent=now.toLocaleString('en-US',{month:'long',year:'numeric'});
-    var first=(new Date(y,m,1).getDay()+6)%7,len=new Date(y,m+1,0).getDate(),chosen=null,time=null;
-    for(var i=0;i<first;i++)days.appendChild(document.createElement('span'));
-    for(var d=1;d<=len;d++){
-      var b=document.createElement('button');b.type='button';b.textContent=d;
-      var dt=new Date(y,m,d),wd=dt.getDay(),ok=dt>now&&wd!==0&&wd!==6;
-      if(ok)b.className='ok';else b.disabled=true;
-      b.setAttribute('aria-label',dt.toDateString()+(ok?'':' (unavailable)'));
-      (function(b,dt){b.addEventListener('click',function(){$$('button',days).forEach(function(x){x.classList.remove('on')});b.classList.add('on');chosen=dt;time=null;showSlots()})})(b,dt);
-      days.appendChild(b);
+    var now=new Date(),cur=new Date(now.getFullYear(),now.getMonth(),1),chosen=null,time=null,AHEAD=3;
+    var prev=$('#calPrev'),next=$('#calNext'),tz=$('#tz');
+    try{tz.textContent=' ('+Intl.DateTimeFormat().resolvedOptions().timeZone.replace(/_/g,' ')+')'}catch(e){}
+    function free(dt){var wd=dt.getDay();return dt>now&&wd!==0&&wd!==6}
+    function draw(){
+      var y=cur.getFullYear(),m=cur.getMonth(),first=(new Date(y,m,1).getDay()+6)%7,len=new Date(y,m+1,0).getDate();
+      $('#calMonth').textContent=cur.toLocaleString('en-US',{month:'long',year:'numeric'});
+      $$(':scope > :not(.dn)',days).forEach(function(x){x.remove()});
+      for(var i=0;i<first;i++)days.appendChild(document.createElement('span'));
+      for(var d=1;d<=len;d++)(function(dt){
+        var b=document.createElement('button'),ok=free(dt);b.type='button';b.textContent=dt.getDate();
+        if(ok)b.className='ok';else b.disabled=true;
+        if(chosen&&+chosen===+dt)b.classList.add('on');
+        b.setAttribute('aria-label',dt.toDateString()+(ok?'':' (unavailable)'));
+        b.addEventListener('click',function(){pick(dt)});days.appendChild(b);
+      })(new Date(y,m,d));
+      prev.disabled=y===now.getFullYear()&&m===now.getMonth();
+      next.disabled=(y-now.getFullYear())*12+m-now.getMonth()>=AHEAD;
     }
+    function pick(dt){chosen=dt;time=null;draw();showSlots()}
     function showSlots(){
       $$('button',slots).forEach(function(x){x.remove()});
       dayLbl.textContent=chosen.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
-      ['09:30','11:00','14:00','16:30'].forEach(function(s){var b=document.createElement('button');b.type='button';b.textContent=s;b.addEventListener('click',function(){$$('button',slots).forEach(function(x){x.classList.remove('on')});b.classList.add('on');time=s;confirm.disabled=false;confirm.style.opacity=1});slots.appendChild(b)});
-      confirm.disabled=true;confirm.style.opacity=.5;
+      ['09:30','11:00','14:00','16:30'].forEach(function(s){var b=document.createElement('button');b.type='button';b.textContent=s;b.setAttribute('aria-pressed','false');b.addEventListener('click',function(){$$('button',slots).forEach(function(x){x.classList.remove('on');x.setAttribute('aria-pressed','false')});b.classList.add('on');b.setAttribute('aria-pressed','true');time=s;confirm.disabled=false});slots.appendChild(b)});
+      confirm.disabled=true;
     }
+    prev.addEventListener('click',function(){cur=new Date(cur.getFullYear(),cur.getMonth()-1,1);draw()});
+    next.addEventListener('click',function(){cur=new Date(cur.getFullYear(),cur.getMonth()+1,1);draw()});
+    /* open on the next free day, so times are visible straight away */
+    var f0=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1);while(!free(f0))f0.setDate(f0.getDate()+1);
+    cur=new Date(f0.getFullYear(),f0.getMonth(),1);pick(f0);
     confirm.addEventListener('click',function(){if(!chosen||!time)return;
       var f=$('#leadForm');var msg=f.querySelector('textarea');
       if(msg&&!msg.value)msg.value='Requested call: '+chosen.toDateString()+' at '+time+'.';
@@ -193,13 +204,6 @@
 
   if(!hasGsap)return;
 
-  /* ---------- method rings fill when seen ---------- */
-  $$('.ring').forEach(function(r){
-    var c=$('.rp',r),v=+r.dataset.v,L=182.2;
-    if(calm){c.style.strokeDashoffset=L*(1-v/100);return}
-    ScrollTrigger.create({trigger:r,start:'top 90%',once:true,onEnter:function(){gsap.to(c,{strokeDashoffset:L*(1-v/100),duration:1.6,ease:'power3.out'})}});
-  });
-
   /* ---------- services: pinned horizontal scroll on desktop ---------- */
   ScrollTrigger.matchMedia({
     '(min-width:901px)':function(){
@@ -218,13 +222,6 @@
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){ScrollTrigger.refresh()});
   addEventListener('load',function(){ScrollTrigger.refresh()});
 })();
-
-/* team: the line down the six specialties fills as you scroll; each dot lights when reached */
-(function(){var l=document.getElementById('disc');if(!l)return;var rows=[].slice.call(l.children),q=0;
-  function u(){q=0;var r=l.getBoundingClientRect(),mid=innerHeight*.62;l.style.setProperty('--p',Math.max(0,Math.min(1,(mid-r.top-48)/(r.height-106))).toFixed(3));
-    rows.forEach(function(e){e.classList.toggle('lit',e.getBoundingClientRect().top+48<mid)})}
-  function k(){if(!q){q=1;requestAnimationFrame(u)}}
-  addEventListener('scroll',k,{passive:true});addEventListener('resize',k);u()})();
 
 /* case pages: progress bar for the scrollable desktop mockup */
 (function(){var w=document.querySelector('.cs-win');if(!w)return;var s=w.querySelector('.cs-scroll'),b=w.querySelector('.cs-prog b');

@@ -1,5 +1,5 @@
 /* Nistern — visual effects.
-   1) Site-wide dot field: a fixed grid behind every page. The pointer sends out soft lime ripples that
+   1) Site-wide dot field: a fixed grid behind every page, invisible at rest. The pointer sends out soft lime ripples that
       brighten and push the dots. Draws only while a ripple is alive, so it costs nothing at rest.
    2) Hero (home only): the fern made of particles in WebGL2. Particles gather on load, move away from the
       pointer, burst on click and scatter upward on scroll. A glass lens shows the photo in full colour.
@@ -33,7 +33,7 @@
         for(var n=0;n<rs.length;n++){var r=rs[n],qx=px-r.x,qy=py-r.y,L=Math.sqrt(qx*qx+qy*qy),f=L-r.rad;
           if(f>-w2&&f<w2){var t=Math.exp(-f*f/(w*w))*r.amp;e+=t;if(L>.5){dx+=qx/L*t;dy+=qy/L*t}}}
         if(e>.02){x.fillStyle='rgba('+Math.round(243-39*Math.min(1,e))+',255,'+Math.round(238-238*Math.min(1,e))+','+Math.min(1,O.alpha+e*O.peak)+')';}
-        else x.fillStyle='rgba(243,241,238,'+O.alpha+')';
+        else continue; /* invisible at rest: dots only show inside a ripple */
         x.fillRect(px+dx*O.push-hs,py+dy*O.push-hs,s,s);
       }}
       if(rip.length)raf=requestAnimationFrame(draw);
