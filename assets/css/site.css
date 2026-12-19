@@ -859,3 +859,10 @@ section.legal{display:grid;grid-template-columns:15rem minmax(0,47.5rem);gap:5re
 .adv figcaption{display:flex;justify-content:space-between;gap:1rem;margin-top:0.875rem;font-size:0.9375rem}.adv b{font-weight:500}.adv span{color:var(--mut)}
 @media (min-width:901px){.adx.n1{display:grid;grid-template-columns:minmax(0,1fr) 21rem;align-items:center;gap:3.75rem}.adx.n1 .adx-g{display:block;margin:0}}
 @media (max-width:900px){.adx .adx-g,.adx.n3 .adx-g,.adx.n4 .adx-g{grid-template-columns:repeat(2,minmax(0,1fr))}.adx.n1 .adx-g{grid-template-columns:minmax(0,20rem)}.adv figcaption{flex-wrap:wrap;gap:0 1rem}}
+
+/* UGC page: two examples sit beside the heading; the AI / creator choice in the mockup */
+@media (min-width:901px){.adx.n2{display:grid;grid-template-columns:minmax(0,1fr) 38rem;align-items:center;gap:3.75rem}.adx.n2 .adx-g{margin:0}}
+@media (min-width:901px) and (max-width:1200px){.adx.n2{grid-template-columns:minmax(0,1fr) 30rem;gap:2.5rem}}
+.ugo{display:grid;gap:8px}.ugo div{display:flex;gap:10px;align-items:center;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,.08);font-size:10px;color:#9a9896}
+.ugo b{display:block;font-size:12px;font-weight:600;color:#f1efee}.ugo i{flex:none;width:12px;height:12px;border-radius:50%;border:1.5px solid rgba(255,255,255,.3)}
+.ugo .on{border-color:rgba(124,242,200,.6);background:rgba(124,242,200,.07)}.ugo .on i{border:4px solid #7cf2c8}
