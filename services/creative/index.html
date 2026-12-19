@@ -22,7 +22,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400;1,6..72,500&display=swap">
-<link rel="stylesheet" href="../../assets/css/site.css?v=55">
+<link rel="stylesheet" href="../../assets/css/site.css?v=56">
 <script>document.documentElement.classList.add('js');(function(){var q=new URLSearchParams(location.search).get('motion');if(q)sessionStorage.setItem('motion',q);var m=sessionStorage.getItem('motion');if(m==='on'||(!m&&/^(localhost|127[.]0[.]0[.]1|mr-render[.]github[.]io)$/.test(location.hostname)))document.documentElement.classList.add('motion');else if(matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('calm')})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": ["Organization", "ProfessionalService"], "@id": "https://nistern.com/#org", "name": "Nistern", "url": "https://nistern.com/", "logo": "https://nistern.com/assets/img/nistern-logo.webp", "email": "contact@nistern.com", "sameAs": ["https://www.instagram.com/nistern_agency/", "https://www.linkedin.com/company/nistern/about/", "https://www.youtube.com/@Nistern-agency", "https://x.com/nistern_agency", "https://www.pinterest.com/Nistern_agency/"], "areaServed": [{"@type": "Country", "name": "United States"}, {"@type": "Place", "name": "Europe"}, {"@type": "Country", "name": "Morocco"}], "knowsLanguage": ["en", "fr", "ar"]}, {"@type": "Service", "name": "Creative & branding", "serviceType": "Creative & branding", "description": "Brand identity, video, graphic design and performance ad creative built from your data. Typical results: +180% ad click-through and 3× engagement.", "provider": {"@id": "https://nistern.com/#org"}, "areaServed": [{"@type": "Country", "name": "United States"}, {"@type": "Place", "name": "Europe"}, {"@type": "Country", "name": "Morocco"}], "url": "https://nistern.com/services/creative/"}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://nistern.com/"}, {"@type": "ListItem", "position": 2, "name": "Services", "item": "https://nistern.com/services/"}, {"@type": "ListItem", "position": 3, "name": "Creative Services", "item": "https://nistern.com/services/creative/"}]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What does creative & branding with Nistern include?", "acceptedAnswer": {"@type": "Answer", "text": "Six parts, run as one program: brand identity, video production, graphic design, ad creative production, content strategy, brand positioning. It connects to the rest of your growth system, so the data and wins from creative services feed your other channels."}}, {"@type": "Question", "name": "Which platforms do you use for creative services?", "acceptedAnswer": {"@type": "Answer", "text": "We work in Figma, Adobe Premiere, After Effects, Photoshop, CapCut and DaVinci Resolve, and we fit around the tools you already use."}}, {"@type": "Question", "name": "How soon will we see results?", "acceptedAnswer": {"@type": "Answer", "text": "Most clients see the first measurable results within 30 days. Typical results for this service: engagement lift 3×; ad ctr improvement +180%; brand recall +60%."}}, {"@type": "Question", "name": "Do you require a long-term contract?", "acceptedAnswer": {"@type": "Answer", "text": "No. Engagements are month-to-month. You stay because it works."}}]}]}</script>
 </head>
@@ -72,6 +72,18 @@
   <div class="stats"><div class="plate r24 rv"><div class="in"><span class="k">Engagement lift</span><div class="bignum">3×</div></div></div><div class="plate r24 rv"><div class="in"><span class="k">Ad CTR improvement</span><div class="bignum">+180%</div></div></div><div class="plate r24 rv"><div class="in"><span class="k">Brand recall</span><div class="bignum">+60%</div></div></div></div>
 </section>
 
+<section class="sec ownf" aria-labelledby="ownf-h">
+  <div class="ownf-h"><h2 class="h2" id="ownf-h"><span class="ln"><span>Cover the logo.</span></span><span class="ln"><span class="em">Is it still you?</span></span></h2><p class="lead rv">How one look makes people know it’s you, in 54 seconds. The candle shop and its ads are an example.</p></div>
+  <div class="film-frame rv">
+    <video id="filmVid" src="../../assets/video/creative-film.mp4" poster="../../assets/video/creative-film-poster.jpg" muted playsinline loop preload="metadata" aria-label="How Nistern gives a brand one look, 54 seconds"></video>
+    <button class="film-snd" id="filmSnd" type="button" aria-pressed="false">
+      <svg class="i-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor"/><path d="m16 9 5 6m0-6-5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <svg class="i-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <span class="t-off">Play with sound</span><span class="t-on">Sound on</span>
+    </button>
+    <div class="film-prog" aria-hidden="true"><i id="filmProg"></i></div>
+  </div>
+</section>
 <section class="sec" aria-labelledby="sw-h">
   <div class="sec-head"><h2 class="h2" id="sw-h"><span class="ln"><span>Branding,</span></span><span class="ln"><span class="em">from sketch to shopfront.</span></span></h2><p class="lead rv" style="max-width:25rem">Logos, guidelines, packaging and signage. Open a project to see the full identity.</p></div>
   <div class="swg c3"><a class="swc rv" href="../../work/bakery-brand/"><span class="im"><img src="../../assets/img/work/bakery-brand.jpg" width="1200" height="900" alt="Bakery Brand, brand identity" loading="lazy"></span>
@@ -153,7 +165,7 @@
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js"></script>
-<script src="../../assets/js/site.js?v=55"></script>
-<script src="../../assets/js/fx.js?v=55"></script>
+<script src="../../assets/js/site.js?v=56"></script>
+<script src="../../assets/js/fx.js?v=56"></script>
 </body>
 </html>
