@@ -870,3 +870,10 @@ section.legal{display:grid;grid-template-columns:15rem minmax(0,47.5rem);gap:5re
 /* our own film as an example (service promo videos) */
 .ownf-h{margin-bottom:3.125rem}.ownf-h .lead{max-width:34rem;margin-top:1.25rem}
 @media (min-width:901px){.ownf-h{display:flex;justify-content:space-between;align-items:flex-end;gap:3.75rem}.ownf-h .lead{max-width:27rem;margin:0}}
+
+/* youtube thumbnails */
+.ytx-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2rem 1.25rem}
+.ytx .adv img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:1rem;border:1px solid var(--line)}
+.ytx .adv figcaption{flex-wrap:wrap;gap:0 1rem}
+.aiv-o.ytv>div::after{display:none}
+@media (max-width:900px){.ytx-g{grid-template-columns:repeat(2,minmax(0,1fr));gap:1.5rem .875rem}.ytx .adv img{border-radius:.75rem}.ytx .adv figcaption{font-size:.875rem;margin-top:.625rem}}
