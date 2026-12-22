@@ -877,3 +877,13 @@ section.legal{display:grid;grid-template-columns:15rem minmax(0,47.5rem);gap:5re
 .ytx .adv figcaption{flex-wrap:wrap;gap:0 1rem}
 .aiv-o.ytv>div::after{display:none}
 @media (max-width:900px){.ytx-g{grid-template-columns:repeat(2,minmax(0,1fr));gap:1.5rem .875rem}.ytx .adv img{border-radius:.75rem}.ytx .adv figcaption{font-size:.875rem;margin-top:.625rem}}
+
+/* app building: phone and store card in the mockup */
+.aph{position:absolute;left:203px;top:8px;width:170px;height:332px;border-radius:26px;overflow:hidden;background:#f4f3f1;border:5px solid #232226;box-shadow:0 0 0 1px rgba(255,255,255,.16),0 30px 60px -20px #000}
+.aph::before{content:"";position:absolute;left:50%;top:7px;width:44px;height:12px;margin-left:-22px;border-radius:9px;background:#0b0b0c;z-index:1}
+.aph-i{height:206px;background:center 70%/cover}
+.aph-b{padding:13px 13px 0;color:#141316}.aph-b b{display:block;font-size:16px;font-weight:600;letter-spacing:-.02em}.aph-b small{display:block;margin-top:2px;font-size:10.5px;color:#66636a}
+.aph-b u{display:block;margin-top:12px;padding:9px 0;border-radius:10px;background:#7cf2c8;color:#0b1a15;text-align:center;text-decoration:none;font-size:12px;font-weight:600}
+.apl{padding:13px}.apl-h{display:flex;gap:9px;align-items:center;font-size:10px;color:#9a9896}.apl-h b{display:block;font-size:12.5px;font-weight:600;color:#f1efee}
+.apl-ic{flex:none;width:36px;height:36px;border-radius:9px;background:center 75%/190%}
+.apl-s{display:flex;align-items:center;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.07);font-size:11px}.apl-s img{width:15px;height:15px;object-fit:contain}.apl-s em{margin-left:auto;font-style:normal;font-weight:600;color:#7cf2c8}
