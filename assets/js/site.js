@@ -261,6 +261,21 @@
     });
   })();
 
+  /* ---------- free trial: the form writes an email, so photos can be attached and nothing gets lost ---------- */
+  (function(){
+    var f=$('#trialForm');if(!f)return;
+    $$('[data-pick]').forEach(function(a){a.addEventListener('click',function(){$('#trialPick').value=a.dataset.pick})});
+    f.addEventListener('submit',function(e){
+      e.preventDefault();
+      var bad=$$('[required]',f).filter(function(i){return !i.value.trim()||(i.type==='email'&&!/^\S+@\S+\.\S+$/.test(i.value))});
+      $$('[required]',f).forEach(function(i){var b=bad.indexOf(i)>-1;i.style.borderColor=b?'rgba(255,120,120,.7)':'';i.setAttribute('aria-invalid',String(b))});
+      if(bad.length){bad[0].focus();return}
+      var t=$$('[name]',f).filter(function(i){return i.value.trim()}).map(function(i){return i.name+': '+i.value.trim()}).join('\n');
+      location.href='mailto:'+f.dataset.to+'?subject='+encodeURIComponent('Free trial: '+$('#trialPick').value)+'&body='+encodeURIComponent(t+'\n\nMy files are attached or linked above.');
+      f.classList.add('sent');
+    });
+  })();
+
   /* ---------- footer wordmark glow follows the cursor ---------- */
   (function(){
     var fm=$('#fmark');if(!fm||mq('(hover:none)'))return;var w=$('.word',fm);
