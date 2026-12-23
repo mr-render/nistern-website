@@ -16,7 +16,7 @@
     if(hasGsap){lenis.on('scroll',ScrollTrigger.update);gsap.ticker.add(function(t){lenis.raf(t*1000)});gsap.ticker.lagSmoothing(0)}
     else{(function raf(t){lenis.raf(t);requestAnimationFrame(raf)})(0)}
   }
-  function go(el){if(lenis)lenis.scrollTo(el,{offset:-10});else el.scrollIntoView({behavior:calm?'auto':'smooth'})}
+  function go(el){var sv=innerWidth<=1000&&el.closest('.sty-c')&&$('.sty-v');if(sv){scrollTo({top:el.getBoundingClientRect().top+scrollY-sv.offsetHeight-60,behavior:calm?'auto':'smooth'});return}if(lenis)lenis.scrollTo(el,{offset:-10});else el.scrollIntoView({behavior:calm?'auto':'smooth'})}
   $$('a[href^="#"]').forEach(function(a){
     a.addEventListener('click',function(e){
       var id=a.getAttribute('href');if(id.length<2)return;var el=$(id);if(!el)return;
@@ -149,6 +149,24 @@
       else{v.muted=true;setSnd(false)}
     });
     v.addEventListener('click',function(){if(v.paused){userPaused=false;v.play()}else{userPaused=true;v.pause()}});
+    /* services page: the film stays, the services scroll. The service in view puts on its own film. */
+    (function(){
+      var list=$('#sty');if(!list)return;var ch=$$('.sty-c',list),tk=$$('#styT a'),at=0,wait,q=0;
+      function put(i){
+        var c=ch[i],on=!v.paused,muted=v.muted;
+        v.poster=c.dataset.film+'-poster.jpg';v.src=c.dataset.film+'.mp4';v.muted=muted;v.setAttribute('aria-label',c.dataset.label);prog.style.width='0';
+        if(on||(!calm&&!userPaused)){var p=v.play();p&&p.catch(function(){})}
+      }
+      function look(){
+        q=0;var small=innerWidth<=1000,line=innerHeight*(small?.62:.5),best=0;
+        ch.forEach(function(c,i){if(c.getBoundingClientRect().top<=line)best=i});
+        if(best===at)return;at=best;
+        ch.forEach(function(c,i){c.classList.toggle('on',i===at)});tk.forEach(function(t,i){t.classList.toggle('on',i===at)});
+        clearTimeout(wait);wait=setTimeout(function(){put(at)},220);
+      }
+      function ask(){if(!q){q=1;requestAnimationFrame(look)}}
+      addEventListener('scroll',ask,{passive:true});addEventListener('resize',ask);ask();
+    })();
     v.addEventListener('timeupdate',function(){if(prog&&v.duration)prog.style.width=(100*v.currentTime/v.duration).toFixed(2)+'%'});
   })();
 
@@ -241,14 +259,18 @@
     var f0=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1);while(!free(f0))f0.setDate(f0.getDate()+1);
     cur=new Date(f0.getFullYear(),f0.getMonth(),1);pick(f0);draw();
     confirm.addEventListener('click',function(){if(!chosen||!time)return;
-      var f=$('#leadForm'),msg=$('textarea',f),line='Requested call: '+chosen.toDateString()+' at '+time+'.';
+      var f=$('#leadForm'),msg=$('textarea',f),tz='';try{tz=' ('+Intl.DateTimeFormat().resolvedOptions().timeZone+' time)'}catch(x){}
+      var line='Requested call: '+chosen.toDateString()+' at '+time+tz+'.';
       if(msg)msg.value=/Requested call: [^.]*\./.test(msg.value)?msg.value.replace(/Requested call: [^.]*\./,line):(msg.value?msg.value+'\n':'')+line;
-      sum.lastChild.textContent='Now add your name and email to lock it in.';
+      sum.lastChild.textContent='Now fill in your details and send. We reply to confirm the time.';
       $('input',f).focus({preventScroll:true});if(innerWidth<=1000)go(f);
     });
   })();
 
-  /* ---------- lead form (preview: no endpoint yet) ---------- */
+  /* ---------- lead form ----------
+     FORM_URL = where the form is delivered (a webhook that accepts a POST and allows this site's origin).
+     Empty: the form opens the visitor's own email app instead. It only says "Thanks" after the server said yes. */
+  var FORM_URL='';
   (function(){
     var f=$('#leadForm');if(!f)return;
     f.addEventListener('submit',function(e){
@@ -256,8 +278,19 @@
       var bad=$$('[required]',f).filter(function(i){return !i.value.trim()||(i.type==='email'&&!/^\S+@\S+\.\S+$/.test(i.value))});
       $$('[required]',f).forEach(function(i){i.style.borderColor=bad.indexOf(i)>-1?'rgba(255,120,120,.7)':''});
       if(bad.length){bad[0].focus();return}
-      /* TODO at launch: POST to the Nistern n8n webhook. */
-      f.classList.add('sent');
+      var msg=$('.ok-msg',f),btn=$('button[type="submit"]',f),to=f.dataset.to;
+      var data=$$('[name]',f).filter(function(i){return i.name!=='website2'&&i.value.trim()}).map(function(i){return [i.name,i.value.trim()]});
+      var text=data.map(function(d){return (d[0].charAt(0).toUpperCase()+d[0].slice(1)).replace('_',' ')+': '+d[1]}).join('\n');
+      var mail='mailto:'+to+'?subject='+encodeURIComponent('Website brief: '+$('[name="company"]',f).value.trim())+'&body='+encodeURIComponent(text);
+      function show(t,err){msg.textContent=t+' ';if(err!==undefined){var a=document.createElement('a');a.href=mail;a.textContent=to;msg.appendChild(a)}msg.classList.toggle('err',!!err);f.classList.add('sent')}
+      if($('[name="website2"]',f).value)return;
+      if(!FORM_URL){location.href=mail;show('Your email should be open now with your brief written. Press send there. We only get it once you send it. Nothing opened? Write to',false);return}
+      if(btn.disabled)return;btn.disabled=true;f.classList.remove('sent');
+      var stop=window.AbortController?new AbortController():null,timer=setTimeout(function(){if(stop)stop.abort()},15000);
+      fetch(FORM_URL,{method:'POST',body:new URLSearchParams(data),signal:stop?stop.signal:undefined})
+        .then(function(r){if(!r.ok)throw 0;f.reset();show('Thanks! We got your brief and we’ll reply within 24 hours.')})
+        .catch(function(){show('That didn’t send. Your answers are still here. Try again, or email us at',true)})
+        .then(function(){clearTimeout(timer);btn.disabled=false});
     });
   })();
 
